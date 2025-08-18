@@ -4,6 +4,7 @@ import * as yup from "yup";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../config";
+import toast from "react-hot-toast";
 
 interface LoginFormInputs {
   email: string;
@@ -28,7 +29,7 @@ export default function Login() {
       navigate("/dashboard");
         // window.location.href = "/dashboard";
     } catch (err: any) {
-      alert(err.response?.data?.message || "Login failed");
+      toast.error(err.response?.data?.message || "Login failed");
       console.error("Login failed:", err.response?.data || err.message);
 
     }

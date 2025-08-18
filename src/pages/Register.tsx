@@ -4,6 +4,7 @@ import * as yup from "yup";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../config";
+import toast from "react-hot-toast";
 
 interface RegisterFormInputs {
   name: string;
@@ -26,10 +27,10 @@ export default function Register() {
   const onSubmit = async (data: RegisterFormInputs) => {
     try {
       await axios.post(`${API_BASE_URL}/user/register`, data);
-      alert("Registration successful! Please login.");
+      toast.success("Registration successful! Please login.");
       navigate("/login");
     } catch (err: any) {
-      alert(err.response?.data?.message || "Registration failed");
+      toast.error(err.response?.data?.message || "Registration failed");
     }
   };
 

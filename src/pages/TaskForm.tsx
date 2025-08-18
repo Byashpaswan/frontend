@@ -5,6 +5,7 @@ import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect } from "react";
 import { API_BASE_URL } from "../config";
+import toast from "react-hot-toast";
 
 interface TaskFormInputs {
   title: string;
@@ -36,7 +37,7 @@ export default function TaskForm() {
           setValue("title", res.data.title);
           setValue("status", res.data.status);
         } catch {
-          alert("Failed to load task");
+          toast.error("Failed to load task");
         }
       };
       fetchTask();
@@ -50,17 +51,17 @@ export default function TaskForm() {
         await axios.put(`${API_BASE_URL}/projects/${projectId}/tasks/${taskId}`, data, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        alert("Task updated successfully!");
+        toast.success("Task updated successfully!");
       } else {
         // Create new task
         await axios.post(`${API_BASE_URL}/projects/${projectId}/tasks`, data, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        alert("Task created successfully!");
+        toast.success("Task created successfully!");
       }
       navigate(`/projects/${projectId}`);
     } catch {
-      alert("Failed to save task");
+      toast.error("Failed to save task");
     }
   };
 
