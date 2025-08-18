@@ -17,6 +17,8 @@ export default function Dashboard() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
 
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
@@ -27,23 +29,6 @@ export default function Dashboard() {
       return;
     }
 
-    // const fetchProjects = async () => {
-    //   try {
-    //     const res = await axios.get(`${API_BASE_URL}/project`, {
-    //       headers: { Authorization: `Bearer ${token}` },
-    //       params: { page, search },
-    //     });
-    //     setProjects(res.data.projects);
-    //     setTotalPages(res.data.totalPages);
-    //   } catch (err: any) {
-    //     if (err.response?.status === 401) {
-    //       localStorage.removeItem("token");
-    //       navigate("/login");
-    //     } else {
-    //       toast.error("Failed to load projects");
-    //     }
-    //   }
-    // };
 
     const fetchProjects = async () => {
   try {
@@ -73,6 +58,23 @@ export default function Dashboard() {
     fetchProjects();
   }, [page, search, token, navigate]);
 
+  // ...existing code...
+  // Delete project handler
+  const handleDeleteProject = async () => {
+    if (!projectToDelete) return;
+    try {
+      await axios.delete(`${API_BASE_URL}/project/${projectToDelete._id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      toast.success("Project deleted successfully");
+      setProjects((prev) => prev.filter((p) => p._id !== projectToDelete._id));
+    } catch (err: any) {
+      toast.error("Failed to delete project");
+    }
+    setShowDeleteModal(false);
+    setProjectToDelete(null);
+  };
+
   return (
     <div className="p-6 min-h-screen bg-gray-100">
       <Toaster position="top-right" />
@@ -99,63 +101,84 @@ export default function Dashboard() {
       </div>
 
       {/* Project List */}
-      
-      {/* <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {projects.map((project) => (
           <div
             key={project._id}
-            className="bg-white p-4 rounded-xl shadow hover:shadow-lg cursor-pointer"
-            onClick={() => navigate(`/project/${project._id}`)}
+            className="bg-white p-5 rounded-2xl shadow-md hover:shadow-xl border border-gray-200 transition flex flex-col justify-between h-full"
           >
-            <h3 className="text-xl font-semibold">{project.title}</h3>
-            <p className="text-gray-600 text-sm">{project.description}</p>
-            <p className="text-gray-400 text-xs mt-2">
-              Created: {new Date(project.createdAt).toLocaleDateString()}
-            </p>
+            <div
+              className="cursor-pointer"
+              onClick={() => navigate(`/project/${project._id}`)}
+            >
+              {/* Title + Status Badge */}
+              <div className="flex justify-between items-center mb-3">
+                <h3 className="text-xl font-semibold text-gray-800">{project.title}</h3>
+                <span
+                  className={`px-2 py-1 text-xs rounded-full font-medium
+                    ${
+                      project.status === "Completed"
+                        ? "bg-green-100 text-green-700"
+                        : project.status === "In Progress"
+                        ? "bg-yellow-100 text-yellow-700"
+                        : "bg-gray-200 text-gray-700"
+                    }`}
+                >
+                  {project.status}
+                </span>
+              </div>
+              {/* Description */}
+              <p className="text-gray-600 text-sm line-clamp-3">
+                {project.description || "No description provided"}
+              </p>
+              {/* Footer - Created Date */}
+              <div className="mt-4 flex justify-between items-center text-xs text-gray-400">
+                <span>
+                  Created: {new Date(project.createdAt).toLocaleDateString()}
+                </span>
+              </div>
+            </div>
+            <div className="flex justify-end mt-4">
+              <button
+                className="text-red-500 hover:text-red-700 px-3 py-1 text-xs border border-red-200 rounded"
+                onClick={() => {
+                  setProjectToDelete(project);
+                  setShowDeleteModal(true);
+                }}
+              >
+                Delete
+              </button>
+            </div>
           </div>
         ))}
+      </div>
 
-      </div> */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {projects.map((project) => (
-        <div
-          key={project._id}
-          className="bg-white p-5 rounded-2xl shadow-md hover:shadow-xl cursor-pointer border border-gray-200 transition"
-          onClick={() => navigate(`/project/${project._id}`)}
-        >
-          {/* Title + Status Badge */}
-          <div className="flex justify-between items-center mb-3">
-            <h3 className="text-xl font-semibold text-gray-800">{project.title}</h3>
-            <span
-              className={`px-2 py-1 text-xs rounded-full font-medium
-                ${
-                  project.status === "Completed"
-                    ? "bg-green-100 text-green-700"
-                    : project.status === "In Progress"
-                    ? "bg-yellow-100 text-yellow-700"
-                    : "bg-gray-200 text-gray-700"
-                }`}
-            >
-              {project.status}
-            </span>
-          </div>
-
-          {/* Description */}
-          <p className="text-gray-600 text-sm line-clamp-3">
-            {project.description || "No description provided"}
-          </p>
-
-          {/* Footer - Created Date */}
-          <div className="mt-4 flex justify-between items-center text-xs text-gray-400">
-            <span>
-              Created: {new Date(project.createdAt).toLocaleDateString()}
-            </span>
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-sm">
+            <h3 className="text-lg font-semibold mb-4">Are you sure you want to delete this project?</h3>
+            <p className="mb-6 text-gray-600">This action cannot be undone.</p>
+            <div className="flex justify-end space-x-3">
+              <button
+                className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
+                onClick={() => {
+                  setShowDeleteModal(false);
+                  setProjectToDelete(null);
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                className="px-4 py-2 rounded bg-red-600 text-white hover:bg-red-700"
+                onClick={handleDeleteProject}
+              >
+                Delete
+              </button>
+            </div>
           </div>
         </div>
-      ))}
-
-    </div>
-
+      )}
 
       {/* Pagination */}
       <div className="flex justify-center mt-6 space-x-2">
