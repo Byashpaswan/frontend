@@ -1,3 +1,106 @@
+
+🎨 Frontend - Project & Task Management
+
+This is the React + TailwindCSS frontend for the Project & Task Management System.
+It provides a UI to manage projects and tasks with authentication, CRUD operations, and status tracking.
+
+🚀 Features
+
+🔐 User Authentication (Login / Register with JWT)
+
+📂 Project Management (Create, Edit, Delete, View)
+
+✅ Task Management (CRUD, search by status)
+
+🎨 Responsive UI with TailwindCSS
+
+🖼️ Modal-based Task Create/Edit
+
+🔄 Integration with Express.js + MongoDB backend
+
+🛠️ Tech Stack
+
+React 18+
+
+React Router for navigation
+
+Axios for API requests
+
+Tailwind CSS for styling
+
+Framer Motion for animations
+
+⚙️ Installation
+1️⃣ Clone the repo
+https://github.com/Byashpaswan/frontend.git
+
+cd frontend
+
+2️⃣ Install dependencies
+npm install
+
+3️⃣ Setup environment variables
+
+Create .env file inside frontend/:
+
+REACT_APP_API_URL=http://localhost:5000/api
+
+4️⃣ Run the app
+npm start
+
+
+App will be available at:
+👉 http://localhost:3000
+
+
+📂 Project Structure
+frontend/
+├── public/              # Static files
+├── src/
+│   ├── components/      # Reusable UI components
+│   ├── pages/           # Page-level components
+│   ├── hooks/           # Custom React hooks
+│   ├── services/        # Axios API calls
+│   ├── context/         # Auth & Global context
+│   └── App.tsx
+├── package.json
+├── tailwind.config.js
+└── README.md
+
+🌐 API Integration
+
+All API requests are made to REACT_APP_API_URL defined in .env.
+For example, to fetch all projects:
+
+import axios from "axios";
+
+const API = process.env.REACT_APP_API_URL;
+
+export const getProjects = async () => {
+  return axios.get(`${API}/project`);
+};
+
+👨‍💻 Contributing
+
+Fork repo
+
+Create feature branch → git checkout -b feature/my-feature
+
+Commit changes → git commit -m "Add my feature"
+
+Push → git push origin feature/my-feature
+
+Open Pull Request
+
+
+
+
+
+
+
+
+
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
@@ -38,9 +141,3 @@ If you aren’t satisfied with the build tool and configuration choices, you can
 Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
 
 You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
