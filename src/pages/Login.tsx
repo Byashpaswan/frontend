@@ -5,6 +5,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../config";
 import toast from "react-hot-toast";
+import { useEffect } from "react";
 
 interface LoginFormInputs {
   email: string;
@@ -22,6 +23,13 @@ export default function Login() {
     resolver: yupResolver(schema),
   });
 
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      navigate("/dashboard");
+    }
+  }, [navigate]);
+  
   const onSubmit = async (data: LoginFormInputs) => {
     try {
       const res = await axios.post(`${API_BASE_URL}/user/login`, data);
